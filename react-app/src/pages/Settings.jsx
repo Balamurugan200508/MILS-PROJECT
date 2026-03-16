@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Camera, Mic, Heart, ActivitySquare, ShieldCheck, Database, CloudOff, Cpu, SlidersHorizontal, Info } from 'lucide-react';
+import { Camera, Mic, Heart, ActivitySquare, ShieldCheck, Database, CloudOff, Cpu, SlidersHorizontal, Info, BrainCircuit } from 'lucide-react';
 import GlassCard from '../components/ui/GlassCard';
+import TiltCard from '../components/ui/TiltCard';
 import ToggleCard from '../components/ui/ToggleCard';
 
 export default function Settings() {
@@ -20,7 +21,7 @@ export default function Settings() {
     const [sensitivity, setSensitivity] = useState(50);
 
     return (
-        <div className="space-y-6 lg:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-5xl mx-auto">
+        <div className="space-y-6 lg:space-y-8 max-w-5xl mx-auto">
 
             {/* Header */}
             <div className="flex items-center gap-3">
@@ -39,7 +40,7 @@ export default function Settings() {
                 <div className="space-y-6 lg:space-y-8">
 
                     {/* Privacy Section */}
-                    <GlassCard>
+                    <TiltCard delay={0.1}>
                         <h2 className="text-lg font-bold flex items-center gap-2 mb-6 text-slate-800 dark:text-slate-100">
                             <ShieldCheck className="w-5 h-5 text-indigo-500" />
                             Hardware & Tracking Access
@@ -74,14 +75,14 @@ export default function Settings() {
                                 onChange={setBehaviorAccess}
                             />
                         </div>
-                    </GlassCard>
+                    </TiltCard>
                 </div>
 
                 {/* Right Column */}
                 <div className="space-y-6 lg:space-y-8">
 
                     {/* Data Control Section */}
-                    <GlassCard>
+                    <TiltCard delay={0.2}>
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
                                 <Database className="w-5 h-5 text-emerald-500" />
@@ -122,10 +123,10 @@ export default function Settings() {
                                 onChange={setCloudBackup}
                             />
                         </div>
-                    </GlassCard>
+                    </TiltCard>
 
                     {/* Model Settings Section */}
-                    <GlassCard>
+                    <TiltCard delay={0.3}>
                         <h2 className="text-lg font-bold flex items-center gap-2 mb-6 text-slate-800 dark:text-slate-100">
                             <BrainCircuit className="w-5 h-5 text-purple-500" />
                             Optimization Model
@@ -176,7 +177,7 @@ export default function Settings() {
                             </div>
 
                         </div>
-                    </GlassCard>
+                    </TiltCard>
 
                 </div>
             </div>

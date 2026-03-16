@@ -16,7 +16,7 @@ def Adam_with_lr_fix(**kwargs):
     return Adam(**kwargs)
 
 # Load emotion detection model safely with custom_objects
-model = load_model("model/emotion_model.hdf5", compile=False)
+model = load_model("model/emotion_model.hdf5", custom_objects={'Adam': Adam_with_lr_fix}, compile=False)
 
 def detect_emotion(image):
     """

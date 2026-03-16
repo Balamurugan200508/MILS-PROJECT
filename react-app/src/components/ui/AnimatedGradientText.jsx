@@ -1,8 +1,12 @@
 import React from 'react';
+import { twMerge } from 'tailwind-merge';
 
 export default function AnimatedGradientText({ children, className = "" }) {
     return (
-        <span className={`bg-clip-text text-transparent bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 animate-[gradient_3s_ease_infinite] bg-[length:200%_auto] ${className}`}>
+        <span className={twMerge(
+            "bg-clip-text text-transparent bg-gradient-to-r from-blue-500 via-violet-500 to-fuchsia-500 animate-gradient-x font-bold",
+            className
+        )}>
             {children}
         </span>
     );

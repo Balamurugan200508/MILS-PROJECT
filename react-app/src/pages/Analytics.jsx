@@ -1,7 +1,8 @@
 import React from 'react';
 import { LineChart, Line, AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import { Activity, Clock, Briefcase, Flame, BrainCircuit, AlertTriangle, TrendingUp } from 'lucide-react';
+import { Activity, Clock, Briefcase, Flame, BrainCircuit, AlertTriangle, TrendingUp, Heart } from 'lucide-react';
 import GlassCard from '../components/ui/GlassCard';
+import TiltCard from '../components/ui/TiltCard';
 import MetricCard from '../components/ui/MetricCard';
 import AIRecommendation from '../components/ui/AIRecommendation';
 import AnimatedGradientText from '../components/ui/AnimatedGradientText';
@@ -45,7 +46,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export default function Analytics() {
     return (
-        <div className="space-y-6 lg:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="space-y-6 lg:space-y-8">
 
             {/* Header */}
             <div>
@@ -55,17 +56,17 @@ export default function Analytics() {
 
             {/* Top Metrics Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-                <MetricCard title="Avg Score" value="82" icon={Activity} trend="↑ 12%" trendUp={true} glowingBorder="bg-blue-500" iconColorClass="text-blue-500" />
-                <MetricCard title="Work Hours" value="34.5h" icon={Clock} trend="↓ 2h" trendUp={false} glowingBorder="bg-indigo-500" iconColorClass="text-indigo-500" />
-                <MetricCard title="Personal Time" value="45%" icon={Briefcase} trend="↑ 5%" trendUp={true} glowingBorder="bg-purple-500" iconColorClass="text-purple-500" />
-                <MetricCard title="Burnout Risk" value="Low" icon={Flame} trend="Stable" trendUp={true} glowingBorder="bg-emerald-500" iconColorClass="text-emerald-500" />
+                <MetricCard title="Avg Score" value="82" icon={Activity} trend="↑ 12%" trendUp={true} iconColorClass="text-blue-500 bg-blue-50 dark:bg-blue-500/10 border-blue-100 dark:border-blue-900/50" delay={0.1} />
+                <MetricCard title="Work Hours" value="34.5h" icon={Clock} trend="↓ 2h" trendUp={false} iconColorClass="text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 border-indigo-100 dark:border-indigo-900/50" delay={0.2} />
+                <MetricCard title="Personal Time" value="45%" icon={Briefcase} trend="↑ 5%" trendUp={true} iconColorClass="text-purple-500 bg-purple-50 dark:bg-purple-500/10 border-purple-100 dark:border-purple-900/50" delay={0.3} />
+                <MetricCard title="Burnout Risk" value="Low" icon={Flame} trend="Stable" trendUp={true} iconColorClass="text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-900/50" delay={0.4} />
             </div>
 
             {/* Charts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
 
                 {/* Chart 1 - Productivity Trend */}
-                <GlassCard className="col-span-1 lg:col-span-2 min-h-[350px]">
+                <TiltCard className="col-span-1 lg:col-span-2 min-h-[350px]" delay={0.5}>
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
                             <TrendingUp className="w-5 h-5 text-blue-500" />
@@ -83,10 +84,10 @@ export default function Analytics() {
                             </LineChart>
                         </ResponsiveContainer>
                     </div>
-                </GlassCard>
+                </TiltCard>
 
                 {/* Chart 2 - Work vs Personal */}
-                <GlassCard className="min-h-[350px]">
+                <TiltCard className="min-h-[350px]" delay={0.6}>
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
                             <Briefcase className="w-5 h-5 text-indigo-500" />
@@ -105,10 +106,10 @@ export default function Analytics() {
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
-                </GlassCard>
+                </TiltCard>
 
                 {/* Chart 3 - Emotion Trend */}
-                <GlassCard className="min-h-[350px]">
+                <TiltCard className="min-h-[350px]" delay={0.7}>
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
                             <Heart className="w-5 h-5 text-rose-500" />
@@ -137,12 +138,12 @@ export default function Analytics() {
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
-                </GlassCard>
+                </TiltCard>
 
             </div>
 
             {/* Burnout Prediction Panel */}
-            <GlassCard className="border-rose-200 dark:border-rose-900">
+            <TiltCard className="border-rose-200 dark:border-rose-900/50" delay={0.8}>
                 <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
                     <div className="w-16 h-16 rounded-xl bg-orange-100 dark:bg-orange-900/40 flex flex-shrink-0 items-center justify-center text-orange-500">
                         <AlertTriangle className="w-8 h-8" />
@@ -165,7 +166,7 @@ export default function Analytics() {
                         </button>
                     </div>
                 </div>
-            </GlassCard>
+            </TiltCard>
 
         </div>
     );

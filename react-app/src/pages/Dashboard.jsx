@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import {
     Activity, Heart, Mic, Briefcase,
     Flame, Zap, Camera,
@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import GlassCard from '../components/ui/GlassCard';
 import AnimatedGradientText from '../components/ui/AnimatedGradientText';
+import { useAI } from '../contexts/AIContext';
 
 const AIRecommendation = ({ text, icon: Icon, highlight }) => (
     <div className="flex items-start gap-3 p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
@@ -19,192 +20,7 @@ const AIRecommendation = ({ text, icon: Icon, highlight }) => (
 );
 
 export default function Dashboard() {
-    const videoRef = useRef(null);
-    const [streamError, setStreamError] = useState(false);
-    const [isStreamReady, setIsStreamReady] = useState(false);
-
-    // Emotion detection state
-    const [emotionResult, setEmotionResult] = useState({
-        emoji: "😌",
-        label: "Calm & Focused",
-        stress: "12%"
-    });
-
-    // Motion detection state
-    const [motionResult, setMotionResult] = useState({
-        score: 0.0,
-        status: "Focused & Still"
-    });
-
-    // Speech Insight state
-    const [speechResult, setSpeechResult] = useState({
-        transcript: "Listening for voice input...",
-        actionItems: []
-    });
-
-    // Recording controls
-    const mediaRecorderRef = useRef(null);
-    const audioChunksRef = useRef([]);
-
-    // Start webcam & microphone
-    useEffect(() => {
-        let currentStream = null;
-        async function enableMedia() {
-            try {
-                currentStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-                if (videoRef.current) {
-                    videoRef.current.srcObject = currentStream;
-                    setIsStreamReady(true);
-                }
-
-                // Initialize MediaRecorder for audio only
-                const audioStream = new MediaStream(currentStream.getAudioTracks());
-                const mediaRecorder = new MediaRecorder(audioStream);
-                mediaRecorderRef.current = mediaRecorder;
-
-                mediaRecorder.ondataavailable = (event) => {
-                    if (event.data.size > 0) {
-                        audioChunksRef.current.push(event.data);
-                    }
-                };
-
-                mediaRecorder.onstop = () => {
-                    sendAudioToBackend();
-                };
-
-            } catch (err) {
-                console.error("Error accessing media devices:", err);
-                setStreamError(true);
-            }
-        }
-        enableMedia();
-        return () => {
-            if (currentStream) {
-                currentStream.getTracks().forEach(track => track.stop());
-            }
-        };
-    }, []);
-
-    // Capture frame and send to backend
-    const captureEmotion = async () => {
-        if (!videoRef.current) return;
-
-        const canvas = document.createElement("canvas");
-        canvas.width = videoRef.current.videoWidth;
-        canvas.height = videoRef.current.videoHeight;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-
-        canvas.toBlob(async (blob) => {
-            const formData = new FormData();
-            formData.append("image", blob, "webcam.jpg");
-
-            try {
-                // Fetch emotion
-                const emotionPromise = fetch("http://127.0.0.1:5000/detect-emotion", {
-                    method: "POST",
-                    body: formData,
-                }).then(res => res.json());
-
-                // Fetch motion
-                const motionPromise = fetch("http://127.0.0.1:5000/analyze-motion", {
-                    method: "POST",
-                    body: formData,
-                }).then(res => res.json());
-
-                const [emotionData, motionData] = await Promise.all([emotionPromise, motionPromise]);
-
-                console.log("Raw Emotion Data:", emotionData);
-
-                // Map raw emotion data to UI presentation
-                if (emotionData && Array.isArray(emotionData) && emotionData.length > 0) {
-                    const firstFace = emotionData[0];
-                    if (firstFace && firstFace.emotion) {
-                        const rawEmotion = firstFace.emotion;
-                        let emoji = "😌";
-                        let label = "Calm & Focused";
-                        let stress = "12%";
-
-                        // Common mappings from ML raw keys
-                        if (rawEmotion === "angry") { emoji = "😡"; label = "High Stress"; stress = "85%"; }
-                        else if (rawEmotion === "happy") { emoji = "😊"; label = "Happy & Engaged"; stress = "5%"; }
-                        else if (rawEmotion === "sad") { emoji = "😢"; label = "Tired / Down"; stress = "60%"; }
-                        else if (rawEmotion === "fear") { emoji = "😨"; label = "Anxious"; stress = "75%"; }
-                        else if (rawEmotion === "surprise") { emoji = "😲"; label = "Surprised"; stress = "20%"; }
-                        else if (rawEmotion === "neutral") { emoji = "😌"; label = "Neutral Mode"; stress = "15%"; }
-                        else if (rawEmotion === "disgust") { emoji = "🤢"; label = "Disgusted"; stress = "40%"; }
-
-                        // Only update if changed or detected
-                        setEmotionResult({ emoji, label, stress });
-                    }
-                }
-
-                if (motionData) {
-                    setMotionResult({
-                        score: motionData.motion_score,
-                        status: motionData.status
-                    });
-                }
-            } catch (err) {
-                console.error("Error analyzing frame:", err);
-            }
-        }, "image/jpeg");
-    };
-
-    // Send Audio function
-    const sendAudioToBackend = async () => {
-        if (audioChunksRef.current.length === 0) return;
-
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/wav' });
-        audioChunksRef.current = []; // reset
-
-        const audioData = new FormData();
-        audioData.append("audio", audioBlob, "recording.wav");
-
-        try {
-            const response = await fetch("http://127.0.0.1:5000/analyze-speech", {
-                method: "POST",
-                body: audioData
-            });
-            const data = await response.json();
-
-            if (data && data.transcript && !data.error) {
-                setSpeechResult({
-                    transcript: data.transcript,
-                    actionItems: data.action_items || []
-                });
-            }
-        } catch (error) {
-            console.error("Error sending speech: ", error);
-        }
-    };
-
-    // Run capture loops
-    useEffect(() => {
-        if (!isStreamReady) return;
-
-        // Emotion & motion interval
-        const interval = setInterval(() => {
-            captureEmotion();
-        }, 3000);
-
-        // Speech cycle
-        const speechInterval = setInterval(() => {
-            if (mediaRecorderRef.current && mediaRecorderRef.current.state === "inactive") {
-                mediaRecorderRef.current.start();
-                setTimeout(() => {
-                    if (mediaRecorderRef.current.state === "recording") {
-                        mediaRecorderRef.current.stop();
-                    }
-                }, 4000); // listen for 4 seconds then stop to post
-            }
-        }, 5000);
-
-        return () => {
-            clearInterval(interval);
-            clearInterval(speechInterval);
-        };
-    }, [isStreamReady]);
+    const { videoRef, streamError, isStreamReady, emotionResult, motionResult, speechResult } = useAI();
 
     return (
         <div className="space-y-6 lg:space-y-8 animate-in fade-in duration-500">
